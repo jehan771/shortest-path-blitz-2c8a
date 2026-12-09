@@ -12,10 +12,16 @@ gc.disable()
 
 
 def main():
-    names = os.listdir("/input")
+    # The grader mounts the case at /input and takes answers from
+    # /output; the local process driver instead names those directories
+    # through MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR (same values in a
+    # container), so honour the variables with the paths as fallback.
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    names = os.listdir(in_dir)
     name = names[0]
     cid = name[:-3] if name.endswith(".in") else name.rsplit(".", 1)[0]
-    with open("/input/" + name, "rb") as f:
+    with open(in_dir + "/" + name, "rb") as f:
         data = f.read()
     nums = list(map(int, data.split()))
     n = nums[0]
@@ -32,7 +38,7 @@ def main():
             s = nums[base + 2 * i]
             t = nums[base + 2 * i + 1]
             ap("0" if s == t else "-1")
-        with open("/output/" + cid + ".out", "wb") as f:
+        with open(out_dir + "/" + cid + ".out", "wb") as f:
             f.write(("\n".join(res) + "\n").encode())
         return
 
@@ -159,7 +165,7 @@ def main():
         for v in touched:
             dist[v] = INF
 
-    with open("/output/" + cid + ".out", "wb") as f:
+    with open(out_dir + "/" + cid + ".out", "wb") as f:
         f.write(("\n".join(map(str, out)) + "\n").encode())
 
 
